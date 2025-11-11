@@ -51,7 +51,7 @@ class ShorebirdEnv {
   ///
   /// Assumes we are running from $ROOT/bin/cache.
   Directory get shorebirdRoot {
-    return File(platform.script.toFilePath()).parent.parent.parent;
+    return File(platform.script.toFilePath()).parent.parent.parent.parent;
   }
 
   /// The Shorebird engine revision.

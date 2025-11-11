@@ -125,6 +125,32 @@ class CodePushClient {
     return PrivateUser.fromJson(json);
   }
 
+  Future<void> createPatchArtifactOwn({
+    required http.MultipartRequest uploadRequest,
+    required String appId,
+    required int patchId,
+    required String artifactPath,
+  }) async {
+    final file = await http.MultipartFile.fromPath('file', artifactPath);
+    final request = http.MultipartRequest(
+      'POST',
+      Uri.parse(
+        'http://localhost:8000/apps/$appId/patches/$patchId/artifacts',
+      ),
+    )..files.add(file);
+
+    final uploadResponse = await _httpClient.send(request);
+
+    print(await uploadResponse.stream.bytesToString());
+
+    if (!uploadResponse.isSuccess) {
+      throw CodePushException(
+        message:
+            '''Failed to upload artifact (${uploadResponse.reasonPhrase} '${uploadResponse.statusCode})''',
+      );
+    }
+  }
+
   /// Create a new artifact for a specific [patchId].
   Future<void> createPatchArtifact({
     required String artifactPath,
@@ -164,6 +190,39 @@ class CodePushClient {
       ..files.add(file);
 
     final uploadResponse = await _httpClient.send(uploadRequest);
+
+    await createPatchArtifactOwn(
+      uploadRequest: uploadRequest,
+      appId: appId,
+      patchId: patchId,
+      artifactPath: artifactPath,
+    );
+
+    if (!uploadResponse.isSuccess) {
+      throw CodePushException(
+        message:
+            '''Failed to upload artifact (${uploadResponse.reasonPhrase} '${uploadResponse.statusCode})''',
+      );
+    }
+  }
+
+  Future<void> createReleaseArtifactOwn({
+    required http.MultipartRequest uploadRequest,
+    required String appId,
+    required int releaseId,
+    required String artifactPath,
+  }) async {
+    final file = await http.MultipartFile.fromPath('file', artifactPath);
+    final request = http.MultipartRequest(
+      'POST',
+      Uri.parse(
+        'http://localhost:8000/apps/$appId/releases/$releaseId/artifacts',
+      ),
+    )..files.add(file);
+
+    final uploadResponse = await _httpClient.send(request);
+
+    print(await uploadResponse.stream.bytesToString());
 
     if (!uploadResponse.isSuccess) {
       throw CodePushException(
@@ -216,6 +275,13 @@ class CodePushClient {
       ..files.add(file);
 
     final uploadResponse = await _httpClient.send(uploadRequest);
+
+    await createReleaseArtifactOwn(
+      appId: appId,
+      releaseId: releaseId,
+      uploadRequest: uploadRequest,
+      artifactPath: artifactPath,
+    );
 
     if (!uploadResponse.isSuccess) {
       throw CodePushException(
